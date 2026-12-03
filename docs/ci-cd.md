@@ -22,7 +22,8 @@ publish its artifacts and documentation.
 The build matrix runs on all three desktop platforms, so platform-specific code is compiled and
 tested everywhere. The build runs the Meziantou and Roslynator analyzers and is expected to stay
 warning-free, so a green CI run means zero compiler and analyzer warnings. The `inspectcode` job
-adds the JetBrains inspection gate: the run must report zero findings.
+adds the JetBrains inspection gate: the run must report zero findings. Every workflow installs the
+.NET 11 SDK explicitly (`dotnet-version: 11.0.100`) so runners do not depend on a preinstalled SDK.
 
 > **C# language level**
 >

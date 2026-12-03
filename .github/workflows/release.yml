@@ -29,7 +29,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
+          dotnet-version: 11.0.100
 
       - name: Restore
         run: dotnet restore CSharp_RomValidator.sln
@@ -74,7 +74,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
+          dotnet-version: 11.0.100
 
       - name: Determine version
         id: version
@@ -223,7 +223,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
+          dotnet-version: 11.0.100
 
       - name: Determine version
         id: version
@@ -301,7 +301,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
+          dotnet-version: 11.0.100
 
       - name: Determine version
         id: version
