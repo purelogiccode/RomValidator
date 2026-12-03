@@ -27,6 +27,8 @@ The full release history, with commit-level detail and downloadable bundles, is 
 - **CI inspection fix**: the InspectCode job analyzes the solution as C# 14 because the current
   JetBrains command-line tools do not recognize the C# 15 language level; the code uses no
   C# 15-only syntax.
+- **Release pipeline fix**: restored `latestFeature` SDK roll-forward so every packaging runner
+  installs .NET 11, including the macOS x64 runner.
 
 ## 3.0.2
 
