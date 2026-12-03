@@ -60,19 +60,30 @@ Flow:
    executable, marked executable before packaging. macOS disk images contain
    `ROM Validator.app` with an ad-hoc signature and app icon. Every bundle also includes
    `LICENSE.txt`, `ReadMe.md` and `WhatsNew.md`; debug symbols and XML documentation are excluded.
-3. **release** - checks out the repository history, then creates a GitHub release for the tag and
-   attaches all bundles and checksums, with automatically generated release notes.
+3. **appimage** - publishes self-contained Linux builds and creates
+   `release_<version>_linux-x64.AppImage` and `release_<version>_linux-arm64.AppImage` with
+   `appimagetool`. The x64 image is built on `ubuntu-latest`; the ARM64 image is built natively on
+   `ubuntu-24.04-arm`. Each AppImage contains a `.desktop` entry, the application icon and the
+   license/readme/what's-new files.
+4. **installer** - publishes self-contained Windows builds and compiles Inno Setup installers with
+   `ISCC.exe` (preinstalled on the Windows runner):
+   `release_<version>_win-x64.Setup.exe` and `release_<version>_win-arm64.Setup.exe`. The setup
+   programs include the .NET runtime, create Start Menu and optional desktop shortcuts, and
+   register an uninstaller.
+5. **release** - checks out the repository history, then creates a GitHub release for the tag and
+   attaches all bundles, installers, AppImages and checksums, with automatically generated release
+   notes.
 
 ### Creating a release
 
 ```powershell
-git tag release_3.0.3
-git push origin release_3.0.3
+git tag release_3.0.4
+git push origin release_3.0.4
 ```
 
 The version in the bundle names comes from the tag (`release_` or a leading `v` is stripped). This
 naming convention is compatible with the in-app update check, which parses tags such as
-`release_3.0.3` and `v3.0.3`. Keep the tag in sync with `AssemblyVersion` / `FileVersion` in
+`release_3.0.4` and `v3.0.4`. Keep the tag in sync with `AssemblyVersion` / `FileVersion` in
 `RomValidator.csproj`.
 
 A manual dispatch of the workflow with the tag input can be used to re-publish an existing tag.

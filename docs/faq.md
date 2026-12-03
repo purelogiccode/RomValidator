@@ -16,11 +16,17 @@ Windows 10/11, Linux and macOS 11 or later, on x64 and ARM64. The application is
 Avalonia, so the same UI runs on all three platforms.
 
 **Do I need to install .NET?**
-Yes. Each release bundle contains one single-file, framework-dependent executable; install the
-.NET 11 Desktop Runtime on Windows or the .NET 11 runtime on Linux/macOS.
+Not for the Windows installers or Linux AppImages, which are self-contained and include the .NET
+runtime. The portable Windows `.zip`, Linux `.tar.gz` and macOS `.dmg` bundles require the .NET 11
+Desktop Runtime on Windows or the .NET 11 runtime on Linux/macOS.
 
 **Which bundle should I download?**
-Use the Windows `.zip` for Windows, the Linux `.tar.gz` for Linux, and the macOS `.dmg` for macOS.
+- Windows: use the `.Setup.exe` installer for a normal installation, or the `.zip` for a portable
+  copy.
+- Linux: use the `.AppImage` for a self-contained single file, or the `.tar.gz` when the .NET 11
+  runtime is installed.
+- macOS: use the `.dmg`.
+
 Pick the x64 bundle for Intel/AMD machines and the arm64 bundle for ARM devices (including Apple
 Silicon). See [Getting Started](getting-started#install).
 

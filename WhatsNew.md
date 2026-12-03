@@ -1,3 +1,15 @@
+Release 3.0.4
+2026-12-03
+
+- Added self-contained Windows installers for x64 and ARM64
+  (`release_<version>_win-x64.Setup.exe` and `release_<version>_win-arm64.Setup.exe`)
+  with Start Menu and optional desktop shortcuts, uninstall support and no separate
+  .NET installation required
+- Added self-contained Linux AppImages for x64 and ARM64
+  (`release_<version>_linux-x64.AppImage` and `release_<version>_linux-arm64.AppImage`)
+- The existing Windows zip, Linux tar.gz and macOS dmg bundles remain available and
+  still require the .NET 11 runtime
+
 Release 3.0.3
 2026-12-03
 

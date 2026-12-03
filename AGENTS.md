@@ -27,22 +27,28 @@ against No-Intro DAT files and generates new DAT files from a ROM collection.
 | `RomValidator/Services/` | Hashing, archives, DAT parsing, logging, temp cleanup, bug reporting |
 | `RomValidator/Models/` | Domain models and DAT serialization types |
 | `RomValidator.Tests/` | Unit and integration tests |
+| `installer/windows/` | Inno Setup script for the Windows installers |
 | `docs/` | User and developer documentation |
 | `.github/workflows/` | CI, release and documentation workflows |
+| `.github/scripts/` | AppImage and Windows-installer build helpers |
 
 ## Release Bundles
 
 | Platform | Architectures | Format |
 |:---------|:--------------|:-------|
-| Windows | `win-x64`, `win-arm64` | `.zip` |
-| Linux | `linux-x64`, `linux-arm64` | `.tar.gz` |
+| Windows | `win-x64`, `win-arm64` | `.zip` (portable), `.Setup.exe` (self-contained installer) |
+| Linux | `linux-x64`, `linux-arm64` | `.tar.gz` (portable), `.AppImage` (self-contained) |
 | macOS | `osx-x64`, `osx-arm64` | `.dmg` (contains `ROM Validator.app`) |
 
-Release bundles are published as single-file, framework-dependent executables and require the
-.NET 11 runtime on the target machine. Build them with `dotnet publish` using the matching runtime
-identifier, `--self-contained false`, `-p:PublishSingleFile=true` and
-`-p:IncludeNativeLibrariesForSelfExtract=true`. Windows bundles ship the architecture-matched
-`7za.exe` / `7za_arm64.exe` next to the application.
+Portable zip/tar.gz/dmg bundles are published as single-file, framework-dependent executables and
+require the .NET 11 runtime on the target machine. Build them with `dotnet publish` using the
+matching runtime identifier, `--self-contained false`, `-p:PublishSingleFile=true` and
+`-p:IncludeNativeLibrariesForSelfExtract=true`. Windows portable bundles ship the
+architecture-matched `7za.exe` / `7za_arm64.exe` next to the application.
+
+Windows installers and Linux AppImages are self-contained (`--self-contained true`) and built by
+the release workflow with `.github/scripts/build-windows-installer.ps1` and
+`.github/scripts/build-appimage.sh`.
 
 ## Prerequisites
 

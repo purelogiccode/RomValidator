@@ -14,31 +14,38 @@ This page walks you through installing ROM Validator and completing your first v
 |:----------|:------------|
 | Operating system | Windows 10/11, Linux, or macOS 11 or later |
 | Architecture | x64 or ARM64 |
-| Runtime | .NET 11 Desktop Runtime (Windows) or .NET 11 runtime (Linux/macOS) |
+| Runtime | .NET 11 Desktop Runtime (Windows) or .NET 11 runtime (Linux/macOS) for the portable zip/tar.gz/dmg bundles; the Windows installers and Linux AppImages are self-contained |
 
-> On Windows, the application refuses to run from a temporary folder or directly from a zip
-> archive. Always extract the release bundle to a permanent folder before launching it.
+> On Windows, the portable application refuses to run from a temporary folder or directly from a
+> zip archive. Always extract the release bundle to a permanent folder before launching it.
 
 ## Install
 
 1. Open the [latest release](https://github.com/purelogiccode/RomValidator/releases/latest).
 2. Download the bundle that matches your platform and architecture:
-   - `release_<version>_win-x64.zip` or `release_<version>_win-arm64.zip` for Windows
-   - `release_<version>_linux-x64.tar.gz` or `release_<version>_linux-arm64.tar.gz` for Linux
-   - `release_<version>_osx-x64.dmg` or `release_<version>_osx-arm64.dmg` for macOS
+   - **Windows installer:** `release_<version>_win-x64.Setup.exe` or `release_<version>_win-arm64.Setup.exe`
+   - **Windows portable:** `release_<version>_win-x64.zip` or `release_<version>_win-arm64.zip`
+   - **Linux AppImage:** `release_<version>_linux-x64.AppImage` or `release_<version>_linux-arm64.AppImage`
+   - **Linux portable:** `release_<version>_linux-x64.tar.gz` or `release_<version>_linux-arm64.tar.gz`
+   - **macOS:** `release_<version>_osx-x64.dmg` or `release_<version>_osx-arm64.dmg`
 3. Install it:
-   - **Windows** - extract the zip to a permanent folder, for example
+   - **Windows installer** - run the setup program and follow the wizard. It installs the
+     application and the .NET runtime, creates a Start Menu shortcut and optionally a desktop
+     shortcut, and registers an uninstaller.
+   - **Windows portable** - extract the zip to a permanent folder, for example
      `C:\Program Files\ROM Validator` or `D:\Tools\RomValidator`, and run `RomValidator.exe`.
-   - **Linux** - extract the archive to a permanent folder, make the executable startable if
-     needed (`chmod +x RomValidator`), and run `./RomValidator`.
+   - **Linux AppImage** - make the file executable (`chmod +x release_<version>_linux-x64.AppImage`)
+     and run it. No separate .NET installation is required.
+   - **Linux portable** - extract the archive to a permanent folder, make the executable startable
+     if needed (`chmod +x RomValidator`), and run `./RomValidator`.
    - **macOS** - open the `.dmg` and drag `ROM Validator.app` to your Applications folder, then
      launch it. The app is ad-hoc signed, so macOS may ask you to confirm the first launch.
 
-Every bundle contains one single-file executable and requires the .NET 11 runtime. Windows
-bundles also ship `7za.exe` and `7za_arm64.exe` alongside the application. Every bundle also
-contains `LICENSE.txt`, `ReadMe.md` and `WhatsNew.md`. On Linux and macOS the archive fallback uses
-a system-installed `7zz`, `7z` or `7za` when one is available; otherwise SharpCompress is used on
-its own.
+The portable bundles contain one single-file executable and require the .NET 11 runtime. Windows
+portable bundles also ship `7za.exe` and `7za_arm64.exe` alongside the application. Every bundle
+also contains `LICENSE.txt`, `ReadMe.md` and `WhatsNew.md`; AppImages place these under
+`usr/share/doc/romvalidator`. On Linux and macOS the archive fallback uses a system-installed
+`7zz`, `7z` or `7za` when one is available; otherwise SharpCompress is used on its own.
 
 ## First run
 

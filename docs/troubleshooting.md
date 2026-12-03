@@ -29,11 +29,23 @@ chmod +x RomValidator
 ./RomValidator
 ```
 
+## Windows SmartScreen blocks the installer
+
+The Windows installers are not code-signed, so SmartScreen may show "Windows protected your PC".
+Click **More info > Run anyway**. The portable zip is an alternative if you prefer not to run an
+installer.
+
 ## macOS refuses to open the application
 
 The app in the `.dmg` is ad-hoc signed rather than notarized, so Gatekeeper may block the first
 launch. Open the app from Finder with **right-click > Open**, or allow it under
 **System Settings > Privacy & Security**, then start it again.
+
+## The Linux AppImage does not start
+
+AppImages need FUSE. On distributions that do not ship `libfuse2` by default (for example newer
+Ubuntu releases), install it (`sudo apt install libfuse2`) or start the image with
+`./release_<version>_linux-x64.AppImage --appimage-extract-and-run`.
 
 ## The 7-Zip fallback is not available (Linux/macOS)
 

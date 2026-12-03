@@ -98,8 +98,13 @@ CSharp_RomValidator.sln
 │   ├── Services/               hashing, archives, logging, reporting, paths
 │   └── RomValidator.csproj
 ├── RomValidator.Tests/         xUnit test project
+├── installer/windows/          Inno Setup script for the Windows installers
 └── docs/                       this documentation site
 ```
+
+The release workflow also uses `.github/scripts/build-appimage.sh` and
+`.github/scripts/build-windows-installer.ps1` to create the self-contained Linux AppImages and
+Windows installers.
 
 ## Code style
 

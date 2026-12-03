@@ -29,7 +29,7 @@ A cross-platform desktop application for validating ROM files against DAT files 
 - **DAT File Generation**: Generate new No-Intro compliant DAT files from your ROM collection
 - **Duplicate Detection**: Identify duplicate ROM files in your collection
 - **Multiple Hash Support**: CRC32, MD5, SHA-1, and SHA-256 hash verification
-- **Cross-Platform**: Windows, Linux and macOS builds on x64 and ARM64, published as single-file executables
+- **Cross-Platform**: Windows, Linux and macOS builds on x64 and ARM64, published as portable archives, self-contained Windows installers and self-contained Linux AppImages
 - **Archive Support**: Read ROMs directly from `.zip`, `.7z`, and `.rar` archives (SharpCompress). Windows bundles include `7za.exe` / `7za_arm64.exe` next to the application as a fallback; on Linux and macOS a system-installed `7zz`, `7z` or `7za` is used when available
 - **Modern Dark Theme**: Avalonia 12.2 with the Fluent theme and a custom professional dark palette
 - **Live Activity Log**: a full-height, resizable log panel on the right of the validation screen, with controls and DAT information on the left
@@ -42,21 +42,26 @@ A cross-platform desktop application for validating ROM files against DAT files 
 ## Requirements
 
 - **Windows 10/11, Linux or macOS 11+** on x64 or ARM64
-- **.NET 11 Desktop Runtime** - the single-file application is framework-dependent
+- **.NET 11 Desktop Runtime** - required for the portable Windows zip, Linux tar.gz and macOS dmg
+  bundles. The Windows installers and Linux AppImages are self-contained and include the runtime.
 - **7-Zip** - the Windows bundle ships `7za.exe` for x64 and `7za_arm64.exe` for ARM64 (7-Zip 26.03); on Linux and macOS an optional system `7zz`, `7z` or `7za` enables the archive fallback
 
 ## Installation
 
 1. Download the bundle for your platform and architecture from the [latest release](https://github.com/purelogiccode/RomValidator/releases/latest):
-   - **Windows:** `release_<version>_win-x64.zip` or `release_<version>_win-arm64.zip`
-   - **Linux:** `release_<version>_linux-x64.tar.gz` or `release_<version>_linux-arm64.tar.gz`
+   - **Windows installer (self-contained):** `release_<version>_win-x64.Setup.exe` or `release_<version>_win-arm64.Setup.exe`
+   - **Windows portable:** `release_<version>_win-x64.zip` or `release_<version>_win-arm64.zip`
+   - **Linux AppImage (self-contained):** `release_<version>_linux-x64.AppImage` or `release_<version>_linux-arm64.AppImage`
+   - **Linux portable:** `release_<version>_linux-x64.tar.gz` or `release_<version>_linux-arm64.tar.gz`
    - **macOS:** `release_<version>_osx-x64.dmg` or `release_<version>_osx-arm64.dmg`
 2. Install it:
-   - **Windows:** extract the zip to a permanent folder and run `RomValidator.exe`. The application refuses to run directly from a zip archive or a temporary folder.
-   - **Linux:** extract the archive, make the executable startable if needed (`chmod +x RomValidator`), then run `./RomValidator`.
+   - **Windows installer:** run the `.Setup.exe` and follow the wizard. It installs the application and the .NET runtime, creates a Start Menu shortcut and optionally a desktop shortcut, and registers an uninstaller.
+   - **Windows portable:** extract the zip to a permanent folder and run `RomValidator.exe`. The application refuses to run directly from a zip archive or a temporary folder.
+   - **Linux AppImage:** make the file executable (`chmod +x release_<version>_linux-x64.AppImage`) and run it. No separate .NET installation is required.
+   - **Linux portable:** extract the archive, make the executable startable if needed (`chmod +x RomValidator`), then run `./RomValidator`.
    - **macOS:** open the `.dmg` and drag `ROM Validator.app` to your Applications folder, then launch it from there.
 
-Every bundle contains one single-file executable and requires the .NET 11 Desktop Runtime. Windows bundles also ship `7za.exe` and `7za_arm64.exe` alongside the application. Every bundle also contains `LICENSE.txt`, `ReadMe.md` and `WhatsNew.md`.
+The portable bundles contain one single-file executable and require the .NET 11 runtime. Windows portable bundles also ship `7za.exe` and `7za_arm64.exe` alongside the application. Every bundle also contains `LICENSE.txt`, `ReadMe.md` and `WhatsNew.md`; AppImages place these under `usr/share/doc/romvalidator`.
 
 Full instructions: [Getting Started](docs/getting-started.md).
 
@@ -133,7 +138,7 @@ The suite runs on Windows, Linux and macOS; CI executes it on all three platform
 | Workflow | Purpose |
 |:---------|:--------|
 | [CI](.github/workflows/ci.yml) | Builds and tests on `windows-latest`, `ubuntu-latest` and `macos-latest`, and runs JetBrains InspectCode with zero findings |
-| [Release](.github/workflows/release.yml) | Runs the test suite, then publishes single-file framework-dependent bundles for win-x64/win-arm64, linux-x64/linux-arm64 and osx-x64/osx-arm64 (with license, readme and what's new) plus checksums on `release_*` / `v*` tags, with generated release notes |
+| [Release](.github/workflows/release.yml) | Runs the test suite, then publishes portable bundles for win-x64/win-arm64, linux-x64/linux-arm64 and osx-x64/osx-arm64, self-contained Windows installers and Linux AppImages, plus checksums on `release_*` / `v*` tags, with generated release notes |
 | [Docs](.github/workflows/docs.yml) | Publishes the documentation site and mirrors `docs/` to the wiki |
 
 See [CI/CD](docs/ci-cd.md) for details.

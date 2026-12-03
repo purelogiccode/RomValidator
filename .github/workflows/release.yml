@@ -201,9 +201,169 @@ jobs:
             release_*.sha256
           if-no-files-found: error
 
+  appimage:
+    name: AppImage ${{ matrix.rid }}
+    needs: verify
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-latest
+            arch: x86_64
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+            arch: aarch64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Determine version
+        id: version
+        shell: bash
+        run: |
+          tag="${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}"
+          if [ -z "$tag" ]; then
+            echo "A release tag is required." >&2
+            exit 1
+          fi
+          version="${tag#v}"
+          version="${version#release_}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publish self-contained build
+        shell: bash
+        run: |
+          dotnet publish RomValidator/RomValidator.csproj \
+            --configuration Release \
+            --runtime ${{ matrix.rid }} \
+            --self-contained true \
+            --output "publish/${{ matrix.rid }}" \
+            -p:Version=${{ steps.version.outputs.version }} \
+            -p:PublishSingleFile=true \
+            -p:IncludeNativeLibrariesForSelfExtract=true
+          find "publish/${{ matrix.rid }}" -name '*.pdb' -delete
+          rm -f "publish/${{ matrix.rid }}/RomValidator.xml"
+
+      - name: Create AppImage
+        shell: bash
+        run: |
+          chmod +x .github/scripts/build-appimage.sh
+          .github/scripts/build-appimage.sh \
+            "${{ matrix.rid }}" \
+            "${{ matrix.arch }}" \
+            "${{ steps.version.outputs.version }}" \
+            "$PWD/publish/${{ matrix.rid }}" \
+            "$PWD" \
+            "$PWD"
+
+      - name: Create checksum
+        shell: bash
+        run: |
+          artifact="release_${{ steps.version.outputs.version }}_${{ matrix.rid }}.AppImage"
+          test -f "$artifact"
+          sha256sum "$artifact" > "$artifact.sha256"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: package-appimage-${{ matrix.rid }}
+          path: |
+            release_*.AppImage
+            release_*.AppImage.sha256
+          if-no-files-found: error
+
+  installer:
+    name: Installer ${{ matrix.rid }}
+    needs: verify
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            arch: x64
+          - rid: win-arm64
+            arch: arm64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Determine version
+        id: version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}"
+          if ([string]::IsNullOrWhiteSpace($tag)) {
+            throw "A release tag is required."
+          }
+          $version = $tag -replace '^v', '' -replace '^release_', ''
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Publish self-contained build
+        shell: pwsh
+        run: |
+          dotnet publish RomValidator/RomValidator.csproj `
+            --configuration Release `
+            --runtime ${{ matrix.rid }} `
+            --self-contained true `
+            --output "publish/${{ matrix.rid }}" `
+            -p:Version=${{ steps.version.outputs.version }} `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true
+          if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed." }
+
+          Get-ChildItem "publish/${{ matrix.rid }}" -Filter *.pdb -File -Recurse |
+            Remove-Item -Force
+          Remove-Item "publish/${{ matrix.rid }}/RomValidator.xml" -Force -ErrorAction SilentlyContinue
+          Copy-Item RomValidator/7za.exe, RomValidator/7za_arm64.exe "publish/${{ matrix.rid }}/"
+          Copy-Item LICENSE.txt, ReadMe.md, WhatsNew.md "publish/${{ matrix.rid }}/"
+
+      - name: Create Windows installer
+        shell: pwsh
+        run: |
+          ./.github/scripts/build-windows-installer.ps1 `
+            -Rid "${{ matrix.rid }}" `
+            -Arch "${{ matrix.arch }}" `
+            -Version "${{ steps.version.outputs.version }}" `
+            -PublishDirectory "$PWD/publish/${{ matrix.rid }}" `
+            -OutputDirectory "$PWD"
+
+      - name: Create checksum
+        shell: pwsh
+        run: |
+          $artifact = Get-ChildItem -File -Filter "release_${{ steps.version.outputs.version }}_win-${{ matrix.arch }}.Setup.exe"
+          if ($null -eq $artifact) { throw "Installer artifact not found." }
+          $hash = (Get-FileHash $artifact.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($artifact.Name)" | Set-Content -Path "$($artifact.FullName).sha256" -Encoding ascii
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: package-installer-${{ matrix.rid }}
+          path: |
+            release_*.Setup.exe
+            release_*.Setup.exe.sha256
+          if-no-files-found: error
+
   release:
     name: Publish GitHub release
-    needs: package
+    needs: [package, appimage, installer]
     runs-on: ubuntu-latest
 
     steps:

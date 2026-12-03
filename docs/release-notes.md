@@ -9,6 +9,26 @@ description: "Release history for ROM Validator. Full details on GitHub Releases
 The full release history, with commit-level detail and downloadable bundles, is available on the
 [GitHub Releases](https://github.com/purelogiccode/RomValidator/releases) page.
 
+## 3.0.4
+
+### Highlights
+
+- **Windows installers**: self-contained setup programs for x64 and ARM64
+  (`release_<version>_win-x64.Setup.exe` / `release_<version>_win-arm64.Setup.exe`) install the
+  application and its .NET runtime, create Start Menu and optional desktop shortcuts, and register
+  an uninstaller.
+- **Linux AppImages**: self-contained x64 and ARM64 AppImages
+  (`release_<version>_linux-x64.AppImage` / `release_<version>_linux-arm64.AppImage`) run without a
+  separate .NET installation.
+- **Portable bundles unchanged**: the framework-dependent Windows zip, Linux tar.gz and macOS dmg
+  bundles remain available for users who prefer them.
+
+### Notes
+
+- The installers and AppImages are unsigned; Windows SmartScreen and macOS Gatekeeper may ask for
+  confirmation on first launch.
+- On Linux, AppImages may require `libfuse2` (or run with `--appimage-extract-and-run`).
+
 ## 3.0.3
 
 ### Highlights
