@@ -53,8 +53,14 @@ collections or DAT files when relevant.
      --output="$env:TEMP\romvalidator-inspectcode.sarif" `
      --format=Sarif `
      --severity=WARNING `
-     --verbosity=WARN
+     --verbosity=WARN `
+     --properties:LangVersion=14
    ```
+
+   The `LangVersion=14` property is required because the current JetBrains command-line
+   tools do not recognize the `C# 15` language level used by the .NET 11 SDK. The source
+   code uses no C# 15-only features, so the inspection still covers the whole solution.
+   Remove the property once InspectCode supports C# 15.
 
 6. Update the documentation in `docs/` when user-visible behavior changes.
 7. Open a pull request that describes the change and references the related issue.

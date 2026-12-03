@@ -53,8 +53,10 @@ Log entries include the component name, so you can search for `HashCalculator`,
 
 ## Automatic bug reports
 
-Unhandled exceptions, logged errors and warnings are sent to the bug report API. A report
-contains:
+Unhandled exceptions, logged errors and warnings are sent to the bug report API. User-environment
+conditions that are not application defects - corrupt or unsupported ROM files, locked files,
+cloud-only placeholders whose provider is unavailable, and missing folder permissions - are
+logged locally at Information level and reported in the UI instead. A report contains:
 
 - environment details (application version, operating system and version, architecture,
   processor count, base directory, temp path),

@@ -7,7 +7,7 @@ description: "Project structure, services, threading model and the logging pipel
 
 # Architecture
 
-ROM Validator is a .NET 11 desktop application built with Avalonia 12.1.6 that runs on Windows,
+ROM Validator is a .NET 11 desktop application built with Avalonia 12.2.1 that runs on Windows,
 Linux and macOS. The code is organized into a small UI layer, a service layer, and plain data
 models.
 
@@ -133,7 +133,7 @@ and errors indicate genuine application anomalies.
 
 ## Archive stack
 
-1. **SharpCompress 0.50.9** is the primary reader/writer for zip and 7z, and the reader for rar.
+1. **SharpCompress 0.50.12** is the primary reader/writer for zip and 7z, and the reader for rar.
 2. A **7-Zip fallback** is used when SharpCompress cannot read or create an archive:
    - Windows bundles the architecture-matched `7za.exe` / `7za_arm64.exe` (7-Zip 26.03) next to
      the application,

@@ -31,13 +31,13 @@ A cross-platform desktop application for validating ROM files against DAT files 
 - **Multiple Hash Support**: CRC32, MD5, SHA-1, and SHA-256 hash verification
 - **Cross-Platform**: Windows, Linux and macOS builds on x64 and ARM64, published as single-file executables
 - **Archive Support**: Read ROMs directly from `.zip`, `.7z`, and `.rar` archives (SharpCompress). Windows bundles include `7za.exe` / `7za_arm64.exe` next to the application as a fallback; on Linux and macOS a system-installed `7zz`, `7z` or `7za` is used when available
-- **Modern Dark Theme**: Avalonia 12.1 with the Fluent theme and a custom professional dark palette
+- **Modern Dark Theme**: Avalonia 12.2 with the Fluent theme and a custom professional dark palette
 - **Live Activity Log**: a full-height, resizable log panel on the right of the validation screen, with controls and DAT information on the left
 - **Screenshot Capture**: Press **F8** to save a screenshot of the active window to the `Screenshot` folder next to the executable, falling back to the per-user data folder when the application folder is read-only
 - **App Data Button**: the **App Data** button in the top-right corner opens the per-user data folder — logs (`Logs/`) and fallback screenshots (`Screenshot/`) live there, always writable even when the application is installed in a protected location
 - **Donate Button**: the **Donate** button in the top-right corner (next to **About**) opens the [donation page](https://www.purelogiccode.com/donate) in your default browser
 - **Version Checking**: Automatic GitHub version checking at startup, with a prompt to open the release page when an update is available
-- **Robust Error Handling**: Retry-based temp-directory cleanup, binary-format detection for wrongly selected DAT files, and automatic bug reports (Serilog) — all Warning, Error, and Fatal events are forwarded to the bug report API
+- **Robust Error Handling**: Retry-based temp-directory cleanup, binary-format detection for wrongly selected DAT files, and automatic bug reports (Serilog) — all Warning, Error, and Fatal events are forwarded to the bug report API, while cloud-only files, permission problems and other user-environment conditions are reported in the UI without creating false bug reports
 
 ## Requirements
 
@@ -112,11 +112,11 @@ Primary screenshots are written to the `Screenshot` folder next to the executabl
 
 ## Dependencies
 
-- **Avalonia** (12.1.6): cross-platform UI framework, Fluent theme, Inter font and DataGrid
-- **Serilog** (4.4.0) + Sinks (Debug, File): structured logging and automatic bug reports
-- **SharpCompress** (0.50.9): zip/7z/RAR archive reading and zip/7z archive creation
+- **Avalonia** (12.2.1, DataGrid 12.1.2): cross-platform UI framework, Fluent theme, Inter font and DataGrid
+- **Serilog** (4.4.1) + Sinks (Debug, File): structured logging and automatic bug reports
+- **SharpCompress** (0.50.12): zip/7z/RAR archive reading and zip/7z archive creation
 - **7-Zip 26.03** (`7za.exe` / `7za_arm64.exe`): shipped next to `RomValidator.exe` in the Windows bundles; a system `7zz`, `7z` or `7za` is used on Linux and macOS when present
-- **xUnit** (2.9.3), **Microsoft.NET.Test.Sdk** (18.12.0), **coverlet.collector** (10.1.0): testing
+- **xUnit** (2.9.3), **Microsoft.NET.Test.Sdk** (18.12.0), **coverlet.collector** (10.1.1): testing
 
 ## Tests
 

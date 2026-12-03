@@ -35,7 +35,7 @@ against DAT files and generates new No-Intro compliant DAT files from your colle
 
 ## Key features
 
-- **Cross-platform** desktop application built with Avalonia 12.1 and a modern dark theme,
+- **Cross-platform** desktop application built with Avalonia 12.2 and a modern dark theme,
   available for Windows, Linux and macOS on x64 and ARM64.
 - **ROM validation** against No-Intro XML DAT files with CRC32, MD5, SHA-1 and SHA-256 checks.
 - **DAT generation** from any folder of ROMs, including duplicate detection.

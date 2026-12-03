@@ -77,8 +77,13 @@ Roslynator.Analyzers are enabled, so new warnings are treated as defects.
      --output="$env:TEMP\romvalidator-inspectcode.sarif" `
      --format=Sarif `
      --severity=WARNING `
-     --verbosity=WARN
+     --verbosity=WARN `
+     --properties:LangVersion=14
    ```
+
+   `LangVersion=14` is passed because the current JetBrains command-line tools do not recognize
+   the C# 15 language level requested by the .NET 11 SDK; the source uses no C# 15-only syntax.
+   Remove the override once InspectCode supports C# 15.
 
 3. Verify that the inspection produced no findings:
 

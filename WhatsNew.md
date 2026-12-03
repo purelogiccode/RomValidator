@@ -1,3 +1,17 @@
+Release 3.0.3
+2026-12-03
+
+- Cloud-only files (for example OneDrive online-only placeholders) and files whose
+  cloud provider is not running are reported as user errors with an actionable
+  message instead of creating an application bug report
+- Permission errors while creating the `_success`/`_fail` output folders now stop
+  validation with a clear message instead of creating a bug report, including
+  macOS guidance for Privacy & Security and running the app from Applications
+- The validation completion summary is no longer shown when validation stops before
+  processing any files (missing write permission or an empty folder)
+- Updated Avalonia to 12.2.1, Serilog to 4.4.1, SharpCompress to 0.50.12,
+  Meziantou.Analyzer to 3.0.344 and coverlet.collector to 10.1.1
+
 Release 3.0.2
 2026-11-14
 

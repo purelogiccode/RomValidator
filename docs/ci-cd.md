@@ -24,6 +24,13 @@ tested everywhere. The build runs the Meziantou and Roslynator analyzers and is 
 warning-free, so a green CI run means zero compiler and analyzer warnings. The `inspectcode` job
 adds the JetBrains inspection gate: the run must report zero findings.
 
+> **C# language level**
+>
+> The solution targets C# 15 (`.NET 11`), but the JetBrains command-line tools do not recognize
+> that language level yet and abort analysis with `Unexpected C# version CSharp15`. CI therefore
+> passes `--properties:LangVersion=14`; the code contains no C# 15-only syntax. Remove the
+> override from `ci.yml` and the contributor instructions once InspectCode supports C# 15.
+
 Test results (`*.trx`) and coverage output are uploaded as per-platform artifacts
 (`test-results-<os>` and `code-coverage-<os>`).
 
@@ -59,13 +66,13 @@ Flow:
 ### Creating a release
 
 ```powershell
-git tag release_3.0.1
-git push origin release_3.0.1
+git tag release_3.0.3
+git push origin release_3.0.3
 ```
 
 The version in the bundle names comes from the tag (`release_` or a leading `v` is stripped). This
 naming convention is compatible with the in-app update check, which parses tags such as
-`release_3.0.1` and `v3.0.1`. Keep the tag in sync with `AssemblyVersion` / `FileVersion` in
+`release_3.0.3` and `v3.0.3`. Keep the tag in sync with `AssemblyVersion` / `FileVersion` in
 `RomValidator.csproj`.
 
 A manual dispatch of the workflow with the tag input can be used to re-publish an existing tag.

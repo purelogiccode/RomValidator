@@ -213,9 +213,8 @@ public partial class ValidatePage : UserControl, IDisposable
 
             await _mainWindow.UpdateStatusBarMessageAsync("DAT file loaded. Starting ROM validation...",
                 operationCts.Token);
-            validationRan = true;
-            await PerformValidationAsync(romsFolderPath, moveSuccess, moveFailed, deleteFailed, renameMatched,
-                operationCts.Token);
+            validationRan = await PerformValidationAsync(romsFolderPath, moveSuccess, moveFailed, deleteFailed,
+                renameMatched, operationCts.Token);
         }
         catch (OperationCanceledException)
         {
@@ -269,7 +268,18 @@ public partial class ValidatePage : UserControl, IDisposable
         }
     }
 
-    private async Task PerformValidationAsync(string romsFolderPath, bool moveSuccess, bool moveFailed,
+    /// <summary>
+    /// Validates the files in the selected folder and optionally moves, renames or
+    /// deletes them based on the validation result.
+    /// </summary>
+    /// <param name="romsFolderPath">The folder containing the ROM files.</param>
+    /// <param name="moveSuccess">Whether successful files are moved to <c>_success</c>.</param>
+    /// <param name="moveFailed">Whether failed/unknown files are moved to <c>_fail</c>.</param>
+    /// <param name="deleteFailed">Whether failed/unknown files are permanently deleted.</param>
+    /// <param name="renameMatched">Whether files are renamed when their hash matches.</param>
+    /// <param name="token">Cancellation token for the operation.</param>
+    /// <returns>True when the validation loop actually ran; false when it stopped early.</returns>
+    private async Task<bool> PerformValidationAsync(string romsFolderPath, bool moveSuccess, bool moveFailed,
         bool deleteFailed, bool renameMatched, CancellationToken token)
     {
         try
@@ -279,8 +289,8 @@ public partial class ValidatePage : UserControl, IDisposable
             var successPath = Path.Combine(romsFolderPath, "_success");
             var failPath = Path.Combine(romsFolderPath, "_fail");
             var duplicatePath = Path.Combine(romsFolderPath, "_duplicate");
-            if (moveSuccess && !await TryCreateDirectoryAsync(successPath, token)) return;
-            if (moveFailed && !await TryCreateDirectoryAsync(failPath, token)) return;
+            if (moveSuccess && !await TryCreateDirectoryAsync(successPath, token)) return false;
+            if (moveFailed && !await TryCreateDirectoryAsync(failPath, token)) return false;
 
             await LogMessageAsync($"Move successful files: {moveSuccess}" +
                                   (moveSuccess ? $" (to {successPath})" : ""));
@@ -308,7 +318,7 @@ public partial class ValidatePage : UserControl, IDisposable
             if (_totalFilesToProcess == 0)
             {
                 await _mainWindow.UpdateStatusBarMessageAsync("No files found to validate.", token);
-                return;
+                return false;
             }
 
             var filesActuallyProcessedCount = 0;
@@ -343,6 +353,7 @@ public partial class ValidatePage : UserControl, IDisposable
             }
 
             await _mainWindow.UpdateStatusBarMessageAsync("Validation complete.", token);
+            return !token.IsCancellationRequested;
         }
         finally
         {

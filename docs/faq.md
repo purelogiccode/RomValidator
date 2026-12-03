@@ -57,7 +57,9 @@ their results.
 **What data does the application send?**
 Anonymous usage statistics (application id and version) and bug reports for Warning+ events.
 Bug reports contain environment details and exception information, never your ROM files or file
-contents. See [Screenshots and Application Data](screenshots-and-data).
+contents. User-environment conditions such as cloud-only files, missing folder permissions and
+corrupt user files are handled locally and are not sent as bug reports. See
+[Screenshots and Application Data](screenshots-and-data).
 
 **Where are the logs?**
 In the `Logs` folder of the per-user data directory, retained for seven days:

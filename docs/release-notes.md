@@ -9,6 +9,25 @@ description: "Release history for ROM Validator. Full details on GitHub Releases
 The full release history, with commit-level detail and downloadable bundles, is available on the
 [GitHub Releases](https://github.com/purelogiccode/RomValidator/releases) page.
 
+## 3.0.3
+
+### Highlights
+
+- **Fewer false bug reports for cloud files**: files stored in OneDrive or another cloud folder
+  are reported as user errors with an actionable message when the cloud provider is not running or
+  the file is not available offline, instead of being forwarded to the bug-report API.
+- **Clear handling of permission problems**: if the `_success` or `_fail` output folder cannot be
+  created, validation stops with a permission message (including macOS Privacy & Security and
+  Applications-folder guidance) instead of creating an application bug report.
+- **No spurious completion summary**: the "Validation complete" dialog is no longer shown when
+  validation stops before processing any files, such as after a permission error or when the
+  selected folder is empty.
+- **Dependency updates**: Avalonia 12.2.1, Serilog 4.4.1, SharpCompress 0.50.12,
+  Meziantou.Analyzer 3.0.344 and coverlet.collector 10.1.1.
+- **CI inspection fix**: the InspectCode job analyzes the solution as C# 14 because the current
+  JetBrains command-line tools do not recognize the C# 15 language level; the code uses no
+  C# 15-only syntax.
+
 ## 3.0.2
 
 ### Highlights
