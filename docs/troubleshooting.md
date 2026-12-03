@@ -61,6 +61,26 @@ on purpose. Download a No-Intro XML DAT from [no-intro.org](https://no-intro.org
 - A corrupt or partially downloaded archive is reported as failed; re-download it.
 - Cloud-only placeholder files are reported as user errors; download them locally first.
 
+## Files stored in OneDrive (or another cloud folder) cannot be read
+
+If a ROM is available only in the cloud, Windows may report "The cloud file provider is not
+running" when ROM Validator tries to read it. Open the file once in File Explorer or Finder to
+download it, or mark it as **Always keep on this device**, then run validation again. These
+files are reported as user errors rather than application errors.
+
+## Validation stops because the output folder cannot be created
+
+When moving successful or failed files is enabled, ROM Validator creates `_success` and `_fail`
+folders inside the selected ROMs folder. If it cannot create them, validation stops and shows a
+permission message. Check that:
+
+- The ROMs folder is not read-only and you can create files in it.
+- On macOS, ROM Validator is allowed under **System Settings > Privacy & Security**, and the app
+  runs from **Applications** rather than directly from the mounted `.dmg` (Gatekeeper
+  translocation can block writes).
+- On Windows, the folder is not controlled by another user or protected by Controlled Folder
+  Access.
+
 ## "File is locked" dialog
 
 Another program (antivirus scanner, cloud sync client, emulator) is holding the file. Close the

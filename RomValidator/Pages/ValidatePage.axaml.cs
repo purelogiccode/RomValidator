@@ -223,6 +223,20 @@ public partial class ValidatePage : UserControl, IDisposable
             if (operationCts != null)
                 await _mainWindow.UpdateStatusBarMessageAsync("Validation canceled.", operationCts.Token);
         }
+        catch (Exception ex) when (FileSystemHelper.IsUserEnvironmentError(ex))
+        {
+            // Cloud-only files and permission problems are environment conditions,
+            // not application bugs: inform the user without sending a bug report.
+            LogMessage($"Access to the selected files or folders was denied: {ex.Message}");
+            await ShowErrorAsync(
+                "ROM Validator could not access the selected files or folders.\n\n" +
+                $"Details: {ex.Message}\n\n" +
+                "Check that the application is allowed to read and write the ROMs folder and the DAT file, then try again.\n\n" +
+                "On macOS, allow ROM Validator under System Settings > Privacy & Security, and run the app from the Applications folder instead of the mounted disk image.");
+            if (operationCts != null)
+                await _mainWindow.UpdateStatusBarMessageAsync("Validation stopped: file access denied.",
+                    operationCts.Token);
+        }
         catch (Exception ex)
         {
             LogMessage($"An unexpected error occurred: {ex.Message}");
@@ -265,8 +279,8 @@ public partial class ValidatePage : UserControl, IDisposable
             var successPath = Path.Combine(romsFolderPath, "_success");
             var failPath = Path.Combine(romsFolderPath, "_fail");
             var duplicatePath = Path.Combine(romsFolderPath, "_duplicate");
-            if (moveSuccess) Directory.CreateDirectory(successPath);
-            if (moveFailed) Directory.CreateDirectory(failPath);
+            if (moveSuccess && !await TryCreateDirectoryAsync(successPath, token)) return;
+            if (moveFailed && !await TryCreateDirectoryAsync(failPath, token)) return;
 
             await LogMessageAsync($"Move successful files: {moveSuccess}" +
                                   (moveSuccess ? $" (to {successPath})" : ""));
@@ -334,6 +348,44 @@ public partial class ValidatePage : UserControl, IDisposable
         {
             // Ensure any leftover temp directories are cleaned up after the queue finishes
             await TempDirectoryHelper.CleanupAllTrackedDirectoriesAsync();
+        }
+    }
+
+    /// <summary>
+    /// Creates an output folder used for moving validated files. When the folder
+    /// cannot be created (for example because the app lacks permission to write to
+    /// the selected location), the failure is reported to the user as an
+    /// environment problem and no bug report is sent.
+    /// </summary>
+    /// <param name="path">The folder to create.</param>
+    /// <param name="token">Cancellation token for the operation.</param>
+    /// <returns>True when the folder exists or was created; otherwise false.</returns>
+    private async Task<bool> TryCreateDirectoryAsync(string path, CancellationToken token)
+    {
+        try
+        {
+            Directory.CreateDirectory(path);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LoggerService.LogInfo("ValidatePage",
+                $"Could not create output folder '{path}': {ex.Message}");
+            LogMessage($"[ERROR] Could not create folder '{path}': {ex.Message}");
+            await _mainWindow.UpdateStatusBarMessageAsync(
+                "Validation stopped: cannot write to the selected folder.", token);
+            await DialogService.ShowAsync(
+                _mainWindow,
+                "ROM Validator could not create an output folder.\n\n" +
+                $"Folder: {path}\n" +
+                $"Error: {ex.Message}\n\n" +
+                "The selected folder may be read-only, or the application may not have permission to write to it.\n\n" +
+                "On macOS, allow ROM Validator under System Settings > Privacy & Security, and run the app from the Applications folder instead of the mounted disk image.\n\n" +
+                "Validation was stopped.",
+                "Cannot Write To Folder",
+                DialogButtons.Ok,
+                DialogIcon.Warning);
+            return false;
         }
     }
 
@@ -594,7 +646,10 @@ public partial class ValidatePage : UserControl, IDisposable
             // Check if extraction failed
             if (gameFiles.Count == 1 && !string.IsNullOrEmpty(gameFiles[0].ErrorMessage))
             {
-                return (false, $"Archive extraction failed: {gameFiles[0].ErrorMessage}");
+                // Only archives are "extracted"; for a regular file the error already
+                // describes the problem (for example a cloud-only placeholder).
+                var prefix = HashCalculator.IsArchiveFile(filePath) ? "Archive extraction failed: " : string.Empty;
+                return (false, $"{prefix}{gameFiles[0].ErrorMessage}");
             }
 
             // For archives with multiple files, we validate each file inside
@@ -669,6 +724,13 @@ public partial class ValidatePage : UserControl, IDisposable
         catch (OperationCanceledException)
         {
             return (false, "Operation canceled");
+        }
+        catch (Exception ex) when (FileSystemHelper.IsUserEnvironmentError(ex))
+        {
+            // Cloud-only files and permission problems are environment conditions,
+            // not application bugs: log at Information level so no bug report is sent.
+            LoggerService.LogInfo("Validation", $"Could not access file '{filePath}': {ex.Message}");
+            return (false, $"File access error: {ex.Message}");
         }
         catch (IOException ex)
         {
@@ -1372,6 +1434,13 @@ public partial class ValidatePage : UserControl, IDisposable
         catch (OperationCanceledException)
         {
             throw;
+        }
+        catch (Exception ex) when (FileSystemHelper.IsUserEnvironmentError(ex))
+        {
+            // Cloud-only files and permission problems are environment conditions,
+            // not application bugs: log at Information level so no bug report is sent.
+            LoggerService.LogInfo("Validation", $"Could not access '{filePath}': {ex.Message}");
+            return (null, string.Empty);
         }
         catch (Exception ex)
         {

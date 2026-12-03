@@ -216,6 +216,22 @@ public partial class GenerateDatPage : UserControl, IDisposable
             if (operationCts != null)
                 await _mainWindow.UpdateStatusBarMessageAsync("Hashing cancelled.", operationCts.Token);
         }
+        catch (Exception ex) when (FileSystemHelper.IsUserEnvironmentError(ex))
+        {
+            // Cloud-only files and permission problems are environment conditions,
+            // not application bugs: inform the user without sending a bug report.
+            LoggerService.LogInfo("GenerateDatPage",
+                $"Could not access selected files: {ex.Message}");
+            await DialogService.ShowAsync(_mainWindow,
+                "ROM Validator could not access the selected files or folders.\n\n" +
+                $"Details: {ex.Message}\n\n" +
+                "Check that the application is allowed to read the selected folder, then try again.",
+                "Access Denied",
+                DialogButtons.Ok,
+                DialogIcon.Warning);
+            if (operationCts != null)
+                await _mainWindow.UpdateStatusBarMessageAsync("Error: file access denied.", operationCts.Token);
+        }
         catch (Exception ex)
         {
             _ = _mainWindow.BugReportService.SendBugReportAsync(

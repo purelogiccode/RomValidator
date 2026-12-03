@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using RomValidator.Services;
 using Xunit;
 
@@ -91,6 +93,98 @@ public class HashCalculatorTests
         finally
         {
             File.Delete(tempFile);
+        }
+    }
+
+    [Fact]
+    public async Task ProcessStreamAsyncCloudFileErrorReturnsUserError()
+    {
+        using var crc32 = new Crc32Algorithm();
+        using var md5 = MD5.Create();
+        using var sha1 = SHA1.Create();
+        using var sha256 = SHA256.Create();
+        using var stream = new FailingStream(
+            Marshal.GetExceptionForHR(unchecked((int)0x8007016A))!);
+
+        var result = await HashCalculator.ProcessStreamAsync(
+            stream, "game.nes", crc32, md5, sha1, sha256, CancellationToken.None, 1024);
+
+        Assert.NotNull(result);
+        Assert.True(result.IsUserError);
+        Assert.Contains("cloud", result.ErrorMessage, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("ERROR", result.Crc32);
+        Assert.Equal("ERROR", result.Sha256);
+    }
+
+    [Fact]
+    public async Task ProcessStreamAsyncPermissionErrorReturnsUserError()
+    {
+        using var crc32 = new Crc32Algorithm();
+        using var md5 = MD5.Create();
+        using var sha1 = SHA1.Create();
+        using var sha256 = SHA256.Create();
+        using var stream = new FailingStream(
+            new UnauthorizedAccessException("Access to the path 'game.nes' is denied."));
+
+        var result = await HashCalculator.ProcessStreamAsync(
+            stream, "game.nes", crc32, md5, sha1, sha256, CancellationToken.None, 1024);
+
+        Assert.NotNull(result);
+        Assert.True(result.IsUserError);
+        Assert.Contains("denied", result.ErrorMessage, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("ERROR", result.Crc32);
+    }
+
+    private sealed class FailingStream : Stream
+    {
+        private readonly Exception _exception;
+
+        public FailingStream(Exception exception)
+        {
+            _exception = exception;
+        }
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override void Flush()
+        {
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw _exception;
+        }
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            return ValueTask.FromException<int>(_exception);
+        }
+
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void SetLength(long value)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            throw new NotSupportedException();
         }
     }
 }

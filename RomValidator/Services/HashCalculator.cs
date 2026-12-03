@@ -19,6 +19,12 @@ public static partial class HashCalculator
     private const int BufferSize = 65536; // 64KB buffer for file operations
     private const int InitialRetryDelayMs = 100; // Initial delay for retry attempts in milliseconds
     private const int ErrorCrc = unchecked((int)0x80070017); // Win32 ERROR_CRC (23): unreadable data / bad sectors
+    private const string CloudFileErrorMessage =
+        "This file is stored in a cloud folder (for example OneDrive) and could not be read. " +
+        "The cloud provider is not running, or the file is not available offline. " +
+        "Open the file once to download it, or mark it as 'Always keep on this device', then try again.";
+    private const string AccessDeniedErrorMessage =
+        "Access to this file was denied. Check the file and folder permissions, then try again.";
 
     /// <summary>
     /// Calculates hash values (CRC32, MD5, SHA1, SHA256) for a file or archive.
@@ -36,6 +42,15 @@ public static partial class HashCalculator
         }
         catch (OperationCanceledException)
         {
+            throw;
+        }
+        catch (Exception ex) when (FileSystemHelper.IsUserEnvironmentError(ex))
+        {
+            // A cloud-only file or a permission problem is a property of the user's
+            // environment, not an application bug: log at Information level so no
+            // bug report is sent, and let the caller surface a friendly message.
+            LoggerService.LogInfo("HashCalculator",
+                $"Could not access '{filePath}': {ex.Message}");
             throw;
         }
         catch (Exception ex)
@@ -162,7 +177,7 @@ public static partial class HashCalculator
                     // Individual entry is corrupted - a user-environment issue, not an app bug
                     LoggerService.LogInfo("HashCalculator",
                         $"Archive entry extraction failed for '{entryKey}' in archive '{fileInfo.Name}': {entryEx.Message}");
-                    gameFiles.Add(CreateArchiveErrorGameFile(entryKey, entry.Size,
+                    gameFiles.Add(CreateErrorGameFile(entryKey, entry.Size,
                         "This file is corrupted or damaged within the archive"));
                 }
             }
@@ -198,7 +213,7 @@ public static partial class HashCalculator
             // We do NOT hash the container anymore.
             return
             [
-                CreateArchiveErrorGameFile(fileInfo.Name, GetFileSizeSafe(fileInfo),
+                CreateErrorGameFile(fileInfo.Name, GetFileSizeSafe(fileInfo),
                     "The archive file appears to be corrupted, incomplete, or in an unsupported format. The file may be damaged or not a valid archive.")
             ];
         }
@@ -280,13 +295,13 @@ public static partial class HashCalculator
     }
 
     /// <summary>
-    /// Creates an error result for an archive or archive entry.
+    /// Creates a user-error result for a file, archive or archive entry.
     /// </summary>
-    /// <param name="fileName">The archive or entry name.</param>
+    /// <param name="fileName">The file or archive entry name.</param>
     /// <param name="fileSize">The uncompressed size in bytes.</param>
     /// <param name="errorMessage">The user-facing error message.</param>
     /// <returns>A <see cref="GameFile"/> marked with error hashes.</returns>
-    private static GameFile CreateArchiveErrorGameFile(string fileName, long fileSize, string errorMessage)
+    private static GameFile CreateErrorGameFile(string fileName, long fileSize, string errorMessage)
     {
         return new GameFile
         {
@@ -341,6 +356,16 @@ public static partial class HashCalculator
                 Sha256 = "ERROR"
             };
         }
+        catch (Exception ex) when (FileSystemHelper.IsUserEnvironmentError(ex))
+        {
+            // A cloud-only file or a permission problem is a user-environment
+            // condition, not an application bug: log at Information level so no
+            // bug report is sent.
+            LoggerService.LogInfo("HashCalculator",
+                $"Could not read file '{fileInfo.Name}': {ex.Message}");
+            return CreateErrorGameFile(fileInfo.Name, GetFileSizeSafe(fileInfo),
+                FileSystemHelper.IsCloudFileError(ex) ? CloudFileErrorMessage : AccessDeniedErrorMessage);
+        }
         catch (Exception ex)
         {
             LoggerService.LogException("HashCalculator", ex, $"Error processing file '{fileInfo.Name}'");
@@ -379,7 +404,7 @@ public static partial class HashCalculator
         }
     }
 
-    private static async Task<GameFile?> ProcessStreamAsync(
+    internal static async Task<GameFile?> ProcessStreamAsync(
         Stream stream,
         string fileName,
         Crc32Algorithm crc32, MD5 md5, SHA1 sha1, SHA256 sha256,
@@ -453,6 +478,20 @@ public static partial class HashCalculator
             {
                 throw;
             }
+            catch (Exception ex) when (FileSystemHelper.IsCloudFileError(ex))
+            {
+                // The file lives in a cloud-synced folder whose provider is not running
+                // or is unavailable. This is a user-environment condition, not an app bug.
+                LoggerService.LogInfo("HashCalculator",
+                    $"Cloud file error for '{fileName}': {ex.Message}");
+                gameFile.ErrorMessage = CloudFileErrorMessage;
+                gameFile.IsUserError = true;
+                gameFile.Crc32 = "ERROR";
+                gameFile.Md5 = "ERROR";
+                gameFile.Sha1 = "ERROR";
+                gameFile.Sha256 = "ERROR";
+                return gameFile;
+            }
             catch (IOException ex) when (ex.HResult == ErrorCrc)
             {
                 // Win32 ERROR_CRC: the data cannot be read from the medium (bad sectors,
@@ -508,6 +547,20 @@ public static partial class HashCalculator
                     gameFile.ErrorMessage = "File access error (non-seekable stream)";
                     return gameFile;
                 }
+            }
+            catch (Exception ex) when (FileSystemHelper.IsPermissionError(ex))
+            {
+                // Access to the file or folder was denied by the operating system.
+                // This is a user-environment condition, not an application bug.
+                LoggerService.LogInfo("HashCalculator",
+                    $"Access denied while hashing '{fileName}': {ex.Message}");
+                gameFile.ErrorMessage = AccessDeniedErrorMessage;
+                gameFile.IsUserError = true;
+                gameFile.Crc32 = "ERROR";
+                gameFile.Md5 = "ERROR";
+                gameFile.Sha1 = "ERROR";
+                gameFile.Sha256 = "ERROR";
+                return gameFile;
             }
             catch (Exception ex)
             {
